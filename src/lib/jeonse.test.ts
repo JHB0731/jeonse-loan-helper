@@ -145,3 +145,20 @@ describe("생년월일 → 만 나이", () => {
     expect(calcManAge("2030-01-01", "2026-12-06")).toBeNull();
   });
 });
+
+describe("부채·보증잔액이 없는 경우", () => {
+  it("총 부채를 비우면 0원으로 통과", () => {
+    const r = validateProfile({ ...validProfile, debtAmt: "" });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect(r.value.debtAmt).toBe(0);
+  });
+  it("보증한도: 부채·기존 보증잔액을 비워도 0원으로 통과", () => {
+    const r = validateLimit({ rentGrntAmt: "200,000,000", incomeAmt: "40,000,000", debtAmt: "", reqLoanAmt: "100,000,000", repayMthdDvcd: "01", guarntRamt: "" });
+    expect(r.ok).toBe(true);
+    if (r.ok) expect([r.value.debtAmt, r.value.guarntRamt]).toEqual([0, 0]);
+  });
+  it("숫자가 아닌 값은 여전히 입력 오류", () => {
+    const r = validateProfile({ ...validProfile, debtAmt: "없음" });
+    expect(r.ok).toBe(false);
+  });
+});

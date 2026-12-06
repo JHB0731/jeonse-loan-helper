@@ -110,7 +110,7 @@ export function validateProfile(raw: Raw): Result<ProfileInput> {
     age: birthAge(raw, errors), // 생년월일로 계산한 만 나이 (생년월일 자체는 API로 보내지 않음)
     weddStcd: oneOf(raw, "weddStcd", "혼인 상태", WEDDING_STATUS.map((w) => w.code), errors),
     incomeAmt: amount(raw, "incomeAmt", "연소득", errors),
-    debtAmt: amount(raw, "debtAmt", "총 부채", errors),
+    debtAmt: amount(raw, "debtAmt", "총 부채", errors, { required: false }), // 부채가 없으면 비워 두면 0원
     ownHsCnt: integer(raw, "ownHsCnt", "보유주택 수", 0, 99, errors),
     primeCode: oneOf(raw, "primeCode", "보증 우대 구분", PRIME_TYPES.map((p) => p.code), errors, false),
   };
@@ -122,10 +122,10 @@ export function validateLimit(raw: Raw): Result<LimitInput> {
   const value: LimitInput = {
     rentGrntAmt: amount(raw, "rentGrntAmt", "임차보증금", errors, { min: 1 }),
     incomeAmt: amount(raw, "incomeAmt", "연소득", errors),
-    debtAmt: amount(raw, "debtAmt", "총 부채", errors),
+    debtAmt: amount(raw, "debtAmt", "총 부채", errors, { required: false }), // 부채가 없으면 비워 두면 0원
     reqLoanAmt: amount(raw, "reqLoanAmt", "대출 신청액", errors, { min: 1 }),
     repayMthdDvcd: oneOf(raw, "repayMthdDvcd", "상환방식", REPAY_METHODS.map((r) => r.code), errors),
-    guarntRamt: amount(raw, "guarntRamt", "기존 HF 보증잔액", errors),
+    guarntRamt: amount(raw, "guarntRamt", "기존 HF 보증잔액", errors, { required: false }),
   };
   if (!errors.reqLoanAmt && !errors.rentGrntAmt && value.reqLoanAmt > value.rentGrntAmt) {
     errors.reqLoanAmt = "대출 신청액은 임차보증금보다 클 수 없어요.";

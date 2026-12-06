@@ -253,7 +253,7 @@ function RecommendSection({ profile, setProfile }: { profile: Profile; setProfil
           <DateField label="생년월일" name="birthDate" value={profile.birthDate} onChange={set("birthDate")} error={errors.birthDate} />
           <SelectField label="혼인 상태" name="weddStcd" value={profile.weddStcd} onChange={set("weddStcd")} options={WEDDING_STATUS.map((w) => ({ value: w.code, label: w.label }))} error={errors.weddStcd} />
           <AmountField label="연소득" name="incomeAmt" value={profile.incomeAmt} onChange={set("incomeAmt")} error={errors.incomeAmt} hint="기혼이면 부부합산 연소득" placeholder="예: 40,000,000" required />
-          <AmountField label="총 부채" name="debtAmt" value={profile.debtAmt} onChange={set("debtAmt")} error={errors.debtAmt} hint="없으면 0" required />
+          <AmountField label="총 부채" name="debtAmt" value={profile.debtAmt} onChange={set("debtAmt")} error={errors.debtAmt} hint="부채가 없으면 비워 두세요 (0원으로 조회)" />
           <NumberField label="보유주택 수" name="ownHsCnt" value={profile.ownHsCnt} onChange={set("ownHsCnt")} error={errors.ownHsCnt} suffix="채" hint="본인과 배우자 합산" />
           <SelectField label="보증 우대 구분 (선택)" name="primeCode" value={profile.primeCode} onChange={set("primeCode")} options={PRIME_TYPES.map((p) => ({ value: p.code, label: p.label }))} error={errors.primeCode} />
         </div>
@@ -334,7 +334,7 @@ function LimitSection({ profile, loanAmount }: { profile: Profile; loanAmount: s
   const [reqLoanAmt, setReqLoanAmt] = useState("");
   const [touched, setTouched] = useState(false);
   const [repay, setRepay] = useState("01");
-  const [guarntRamt, setGuarntRamt] = useState("0");
+  const [guarntRamt, setGuarntRamt] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<FieldErrors>({});
   const [limit, setLimit] = useState<number | null>(null);
@@ -401,7 +401,7 @@ function LimitSection({ profile, loanAmount }: { profile: Profile; loanAmount: s
           return (
             <div key={r.key} className={errors[r.key] ? "invalid" : ""}>
               <dt>{r.label}</dt>
-              <dd>{n === null ? "미입력" : formatWonKorean(n)}</dd>
+              <dd>{n === null ? (r.key === "debtAmt" && !r.value ? "없음 (0원)" : "미입력") : formatWonKorean(n)}</dd>
             </div>
           );
         })}
@@ -429,7 +429,7 @@ function LimitSection({ profile, loanAmount }: { profile: Profile; loanAmount: s
             required
           />
           <SelectField label="상환방식" name="repayMthdDvcd" value={repay} onChange={setRepay} options={REPAY_METHODS.map((r) => ({ value: r.code, label: r.label }))} error={errors.repayMthdDvcd} />
-          <AmountField label="기존 HF 보증잔액" name="guarntRamt" value={guarntRamt} onChange={setGuarntRamt} error={errors.guarntRamt} hint="없으면 0" required />
+          <AmountField label="기존 HF 보증잔액" name="guarntRamt" value={guarntRamt} onChange={setGuarntRamt} error={errors.guarntRamt} hint="없으면 비워 두세요 (0원으로 조회)" />
         </div>
         <button type="submit" className="btn primary" disabled={status === "loading"}>
           {status === "loading" ? "조회 중…" : "보증한도 조회"}
