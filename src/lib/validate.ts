@@ -62,6 +62,38 @@ function integer(raw: Raw, key: string, label: string, min: number, max: number,
   return n ?? 0;
 }
 
+/** 오늘(한국 시간) 날짜 YYYY-MM-DD */
+export function todayKst(now = new Date()): string {
+  return new Date(now.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
+}
+
+/** 생년월일(YYYY-MM-DD)로 기준일의 만 나이. 생일이 지나지 않았으면 1살 뺀다. 2월 29일생은 평년에 3월 1일부터 한 살 더한다. */
+export function calcManAge(birth: string, today = todayKst()): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birth);
+  if (!m) return null;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null; // 없는 날짜
+  if (birth > today) return null;
+  const [ty, tm, td] = today.split("-").map(Number);
+  let age = ty - y;
+  if (tm < mo || (tm === mo && td < d)) age -= 1;
+  return age;
+}
+
+function birthAge(raw: Raw, errors: FieldErrors): number {
+  const v = raw.birthDate === undefined || raw.birthDate === null ? "" : String(raw.birthDate);
+  if (!v) {
+    errors.birthDate = "생년월일을 입력해 주세요.";
+    return 0;
+  }
+  const age = calcManAge(v);
+  if (age === null) errors.birthDate = "올바른 생년월일을 입력해 주세요.";
+  else if (age < 19) errors.birthDate = `만 ${age}세예요. 만 19세 이상부터 조회할 수 있어요.`;
+  else if (age > 99) errors.birthDate = "생년월일을 확인해 주세요.";
+  return age ?? 0;
+}
+
 function oneOf(raw: Raw, key: string, label: string, allowed: readonly string[], errors: FieldErrors, required = true): string {
   const v = raw[key] === undefined || raw[key] === null ? "" : String(raw[key]);
   if (!v && !required) return "";
@@ -75,7 +107,7 @@ export function validateProfile(raw: Raw): Result<ProfileInput> {
     regionCode: oneOf(raw, "regionCode", "주택 소재지", REGIONS.map((r) => r.code), errors),
     rentGrntAmt: amount(raw, "rentGrntAmt", "임차보증금", errors, { min: 1 }),
     mmrtAmt: amount(raw, "mmrtAmt", "월세", errors, { required: false }),
-    age: integer(raw, "age", "만 나이", 19, 99, errors),
+    age: birthAge(raw, errors), // 생년월일로 계산한 만 나이 (생년월일 자체는 API로 보내지 않음)
     weddStcd: oneOf(raw, "weddStcd", "혼인 상태", WEDDING_STATUS.map((w) => w.code), errors),
     incomeAmt: amount(raw, "incomeAmt", "연소득", errors),
     debtAmt: amount(raw, "debtAmt", "총 부채", errors),

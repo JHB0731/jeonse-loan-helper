@@ -2,6 +2,7 @@
 
 import { useId, type ReactNode } from "react";
 import { formatWonKorean, parseAmount, toCommaString } from "@/lib/format";
+import { calcManAge, todayKst } from "@/lib/validate";
 
 export function AmountField({
   label,
@@ -87,6 +88,35 @@ export function NumberField({
       </div>
       <p id={`${id}-help`} className={error ? "field-error" : "field-hint"}>
         {error ?? hint ?? " "}
+      </p>
+    </div>
+  );
+}
+
+/** 생년월일 입력 → 오늘(한국 시간) 기준 만 나이 표시 */
+export function DateField({ label, name, value, onChange, error }: { label: string; name: string; value: string; onChange: (v: string) => void; error?: string }) {
+  const id = useId();
+  const today = todayKst();
+  const age = value ? calcManAge(value, today) : null;
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <div className={`input-wrap${error ? " invalid" : ""}`}>
+        <input
+          id={id}
+          name={name}
+          type="date"
+          min="1900-01-01"
+          max={today}
+          autoComplete="bday"
+          value={value}
+          aria-invalid={!!error}
+          aria-describedby={`${id}-help`}
+          onChange={(e) => onChange(e.target.value)}
+        />
+      </div>
+      <p id={`${id}-help`} className={error ? "field-error" : "field-hint"}>
+        {error ?? (age !== null ? `오늘(${today}) 기준 만 ${age}세` : "만 나이를 자동으로 계산해요")}
       </p>
     </div>
   );

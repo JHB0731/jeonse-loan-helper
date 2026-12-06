@@ -3,7 +3,7 @@ import { demoLimit, demoRecommend } from "./demo";
 import { formatWon, formatWonKorean, monthlyInterest, parseAmount, toCommaString } from "./format";
 import { extractItems, HfApiError, parseHfResponse } from "./hf";
 import { listPeriods, listRatios, normalizeRates, selectRows } from "./rates";
-import { validateLimit, validateProfile } from "./validate";
+import { calcManAge, validateLimit, validateProfile } from "./validate";
 
 describe("월 이자 계산", () => {
   it("1억 원, 연 4% → 월 333,333원", () => {
@@ -32,7 +32,7 @@ const validProfile = {
   regionCode: "1100000000",
   rentGrntAmt: "200,000,000",
   mmrtAmt: "",
-  age: "29",
+  birthDate: "1997-06-15",
   weddStcd: "1",
   incomeAmt: "40,000,000",
   debtAmt: "0",
@@ -47,9 +47,9 @@ describe("입력 검증", () => {
     if (r.ok) expect(r.value.rentGrntAmt).toBe(200_000_000);
   });
   it("누락·형식 오류", () => {
-    const r = validateProfile({ ...validProfile, rentGrntAmt: "", age: "12", regionCode: "9999999999", incomeAmt: "abc" });
+    const r = validateProfile({ ...validProfile, rentGrntAmt: "", birthDate: "2015-01-01", regionCode: "9999999999", incomeAmt: "abc" });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["age", "incomeAmt", "regionCode", "rentGrntAmt"]);
+    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["birthDate", "incomeAmt", "regionCode", "rentGrntAmt"]);
   });
   it("대출 신청액 > 임차보증금", () => {
     const r = validateLimit({ rentGrntAmt: "100,000,000", incomeAmt: "1", debtAmt: "0", reqLoanAmt: "200,000,000", repayMthdDvcd: "01", guarntRamt: "0" });
@@ -128,5 +128,20 @@ describe("실제 금리 응답 형식 (2026-12 확인)", () => {
       { bssYmdStart: "20261123", bssYmdEnd: "20261129", organId: "산업은행", interest1_1: "0", interest4_1: "0", interest1_2: "0", interest4_2: "0" },
     ]);
     expect(rows).toEqual([{ bank: "우리은행", periodStart: "20261123", periodEnd: "20261129", guaranteeRatio: 0, baseRate: null, addRate: null, rate: 4.55 }]);
+  });
+});
+
+describe("생년월일 → 만 나이", () => {
+  it("생일 전후", () => {
+    expect(calcManAge("1997-12-07", "2026-12-06")).toBe(28);
+    expect(calcManAge("1997-12-06", "2026-12-06")).toBe(29);
+  });
+  it("2월 29일생은 평년 3월 1일에 한 살", () => {
+    expect(calcManAge("2004-02-29", "2027-02-28")).toBe(22);
+    expect(calcManAge("2004-02-29", "2027-03-01")).toBe(23);
+  });
+  it("없는 날짜·미래 날짜는 오류", () => {
+    expect(calcManAge("2001-02-30", "2026-12-06")).toBeNull();
+    expect(calcManAge("2030-01-01", "2026-12-06")).toBeNull();
   });
 });

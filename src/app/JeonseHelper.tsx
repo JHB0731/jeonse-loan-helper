@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AmountField, LiveBadge, NumberField, postJson, SampleBadge, SelectField, StatusBox, type Status } from "@/components/ui";
+import { AmountField, DateField, LiveBadge, NumberField, postJson, SampleBadge, SelectField, StatusBox, type Status } from "@/components/ui";
 import { bankNames, PRIME_TYPES, REGIONS, REPAY_METHODS, regionName, WEDDING_STATUS } from "@/lib/codes";
 import type { Recommendation } from "@/lib/demo";
 import { formatRate, formatWon, formatWonKorean, formatYmd, monthlyInterest, parseAmount } from "@/lib/format";
@@ -16,7 +16,7 @@ export default function JeonseHelper({ demo }: { demo: boolean }) {
     regionCode: REGIONS[0].code as string,
     rentGrntAmt: "",
     mmrtAmt: "",
-    age: "",
+    birthDate: "",
     weddStcd: "1",
     incomeAmt: "",
     debtAmt: "",
@@ -186,7 +186,7 @@ type Profile = {
   regionCode: string;
   rentGrntAmt: string;
   mmrtAmt: string;
-  age: string;
+  birthDate: string;
   weddStcd: string;
   incomeAmt: string;
   debtAmt: string;
@@ -250,7 +250,7 @@ function RecommendSection({ profile, setProfile }: { profile: Profile; setProfil
           />
           <AmountField label="임차보증금" name="rentGrntAmt" value={profile.rentGrntAmt} onChange={set("rentGrntAmt")} error={errors.rentGrntAmt} placeholder="예: 200,000,000" required />
           <AmountField label="월세" name="mmrtAmt" value={profile.mmrtAmt} onChange={set("mmrtAmt")} error={errors.mmrtAmt} hint="순수 전세면 비워 두세요" />
-          <NumberField label="만 나이" name="age" value={profile.age} onChange={set("age")} error={errors.age} suffix="세" />
+          <DateField label="생년월일" name="birthDate" value={profile.birthDate} onChange={set("birthDate")} error={errors.birthDate} />
           <SelectField label="혼인 상태" name="weddStcd" value={profile.weddStcd} onChange={set("weddStcd")} options={WEDDING_STATUS.map((w) => ({ value: w.code, label: w.label }))} error={errors.weddStcd} />
           <AmountField label="연소득" name="incomeAmt" value={profile.incomeAmt} onChange={set("incomeAmt")} error={errors.incomeAmt} hint="기혼이면 부부합산 연소득" placeholder="예: 40,000,000" required />
           <AmountField label="총 부채" name="debtAmt" value={profile.debtAmt} onChange={set("debtAmt")} error={errors.debtAmt} hint="없으면 0" required />
